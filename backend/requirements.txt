@@ -6,3 +6,4 @@ python-dotenv>=1.0,<2
 python-multipart>=0.0.12
 pillow>=10.4
 segno>=1.6,<2
+pillow-heif>=0.18

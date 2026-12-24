@@ -33,7 +33,7 @@ export default function CallPage() {
     <div>
       <h1 className="text-3xl leading-tight sm:text-[2.3rem]">{tr("What is the caller saying?")}</h1>
       <p className="mt-2 max-w-xl text-lg text-soft">{tr("Tap everything that is true. You can do this while they are still talking.")}</p>
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <fieldset className="grid gap-3 sm:grid-cols-2">
           <legend className="sr-only">{tr("Things the caller has said")}</legend>
           {SIGNS.map((sign) => {
@@ -48,8 +48,8 @@ export default function CallPage() {
           })}
         </fieldset>
 
-        <section aria-live="assertive" className="order-first rounded-2xl border-2 p-5 transition-colors sm:p-6 lg:sticky lg:top-24 lg:order-none" style={{ borderColor: color, background: `color-mix(in srgb, ${color} 14%, var(--panel))` }}>
-          {chosen.length === 0 && <p className="text-lg leading-snug">{tr("Your answer appears here. If you feel frightened, you can hang up at any time. Nothing bad happens because you ended a call.")}</p>}
+        <section aria-live="assertive" className="order-first rounded-2xl border-2 p-5 transition-colors sm:p-6 lg:order-none" style={{ borderColor: color, background: `color-mix(in srgb, ${color} 14%, var(--panel))` }}>
+          {chosen.length === 0 && <p className="grid h-full content-center text-lg leading-snug">{tr("Your answer appears here. If you feel frightened, you can hang up at any time. Nothing bad happens because you ended a call.")}</p>}
           {chosen.length > 0 && (
             <>
               <motion.h2 key={String(stop)} initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 16 }} className="display flex items-center gap-3 text-4xl leading-none" style={{ color }}>

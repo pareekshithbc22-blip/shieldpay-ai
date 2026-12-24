@@ -85,7 +85,7 @@ Give any person a clear, explained answer to one question: **should I send this 
 | Official help | Verified numbers and websites | No |
 | 13 languages | Safety advice is built in. Gemini translates the rest of the app | For full translation |
 | Official fraud figures | Government data for 2021 to 2025, with source links | No |
-| Colours and text size | Four colour looks, three text sizes | No |
+| Colours | Four colour looks | No |
 | Phone use | Opens on a phone over home Wi-Fi, installable where https is available | No |
 
 ### Where the extra features came from

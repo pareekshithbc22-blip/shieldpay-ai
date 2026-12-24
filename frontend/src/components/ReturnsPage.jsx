@@ -36,7 +36,7 @@ export default function ReturnsPage({ onAsk }) {
     <div>
       <h1 className="text-3xl leading-tight sm:text-[2.3rem]">{tr("Is that profit possible?")}</h1>
       <p className="mt-2 max-w-2xl text-lg text-soft">{tr("Enter what they promised. See what it would really mean after one year.")}</p>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <form onSubmit={(event) => event.preventDefault()} className="glass grid gap-5 rounded-2xl p-5 sm:p-6">
           <div className="grid grid-cols-2 gap-3">
             <label className="grid content-end gap-1.5 font-semibold">{tr("Promised profit, in %")}<input inputMode="decimal" value={rate} maxLength={8} onChange={(event) => setRate(event.target.value.replace(/[^\d.]/g, ""))} className="field min-h-12 text-xl font-bold" /></label>

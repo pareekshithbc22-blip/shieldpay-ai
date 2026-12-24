@@ -8,15 +8,15 @@ const ICONS = {
 };
 
 /** Every tool an agent used, in order, with its reason and what came back. */
-export default function TraceList({ t, steps }) {
+export default function TraceList({ t, steps, wide = false }) {
   const tr = useTr();
   return (
-    <ol className="grid gap-2.5">
+    <ol className={`grid gap-3 ${wide ? "lg:grid-cols-2" : ""}`}>
       {steps.map((step, index) => {
         const Icon = ICONS[step.tool] ?? BookSearch;
         return (
           <motion.li key={index} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}
-            className="flex gap-3 rounded-xl border border-line bg-raised px-3.5 py-3 text-left">
+            className={`flex gap-3 rounded-xl border border-line bg-raised px-3.5 py-3 text-left ${wide ? "lg:last:odd:col-span-2" : ""}`}>
             <Icon size={19} className="mt-0.5 shrink-0 text-accent" aria-hidden />
             <div className="min-w-0 flex-1 text-base leading-snug wrap-anywhere">
               <p><span className="font-semibold">{tr(step.label)}:</span> {step.target}</p>

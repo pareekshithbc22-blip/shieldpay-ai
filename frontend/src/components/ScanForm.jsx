@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ImageUp, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { asJpeg, PICTURE_ACCEPT } from "../picture.js";
 import { useTr } from "../i18n.jsx";
 import { ScoreGuide } from "./Extras.jsx";
 import VoiceButton from "./VoiceButton.jsx";
-
-const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
-const MAX_BYTES = 8 * 1024 * 1024;
 
 export default function ScanForm({ t, language, draft, setDraft, error, setError, onSubmit }) {
   const tr = useTr();
@@ -24,12 +22,15 @@ export default function ScanForm({ t, language, draft, setDraft, error, setError
     return () => URL.revokeObjectURL(url);
   }, [screenshot]);
 
-  function addImage(file) {
+  async function addImage(file) {
     if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type)) return setError("This file type is not supported. Use a PNG, JPG or WebP screenshot.");
-    if (file.size > MAX_BYTES) return setError("This image is larger than 8 MB. Crop it or take a new screenshot.");
     setError("");
-    setDraft({ ...draft, screenshot: file });
+    try {
+      const picture = await asJpeg(file);
+      setDraft((old) => ({ ...old, screenshot: picture }));
+    } catch (problem) {
+      setError(problem.message);
+    }
   }
 
   function handlePaste(event) {
@@ -47,14 +48,14 @@ export default function ScanForm({ t, language, draft, setDraft, error, setError
   }
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-      <div>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="flex flex-col">
       <div className="mb-6">
         <h1 className="text-3xl leading-[1.12] sm:text-[2.3rem]">{t.headline}</h1>
         <p className="mt-2 max-w-2xl text-lg text-soft">{t.intro}</p>
       </div>
 
-      <form onSubmit={submit} onPaste={handlePaste} noValidate className="glass rounded-2xl p-4 shadow-xl sm:p-6">
+      <form onSubmit={submit} onPaste={handlePaste} noValidate className="glass flex-1 rounded-2xl p-4 shadow-xl sm:p-6">
         <div className="mb-1.5 flex min-h-11 items-center justify-between gap-3">
           <label htmlFor="message" className="font-semibold">{t.messageLabel}</label>
           <VoiceButton label={t.speak} language={language} onText={(text) => setDraft((old) => ({ ...old, message: `${old.message} ${text}`.trim() }))} />
@@ -73,7 +74,8 @@ export default function ScanForm({ t, language, draft, setDraft, error, setError
               onChange={(event) => setDraft({ ...draft, entity: event.target.value })}
               className="field min-h-11"
             />
-            <ul className="mt-4 flex flex-wrap gap-2 text-sm font-medium">
+            <p className="mt-4 text-sm text-soft">{tr("You can paste text from any of these")}</p>
+            <ul className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
               {["WhatsApp", "SMS", "Email", "Telegram", "UPI ID", "Website"].map((name) => <li key={name} className="rounded-full bg-sky px-3 py-1">{tr(name)}</li>)}
             </ul>
           </div>
@@ -84,7 +86,7 @@ export default function ScanForm({ t, language, draft, setDraft, error, setError
             onDrop={(event) => { event.preventDefault(); setDragging(false); addImage(event.dataTransfer.files[0]); }}
             className={`relative min-h-40 overflow-hidden rounded-[0.625rem] border-2 border-dashed transition-colors ${dragging ? "border-action bg-action/10" : "border-line bg-raised"}`}
           >
-            <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(",")} className="hidden"
+            <input ref={fileInput} type="file" accept={PICTURE_ACCEPT} className="hidden"
               onChange={(event) => { addImage(event.target.files[0]); event.target.value = ""; }} />
             {preview ? (
               <>

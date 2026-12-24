@@ -137,7 +137,7 @@ def png(size=(60, 60)):
 def test_input_errors_are_clear(client):
     assert client.post("/api/scan", data={"message": "  "}).status_code == 422
     bad = client.post("/api/scan", files={"screenshot": ("a.png", b"nope", "image/png")})
-    assert bad.status_code == 422 and "not a readable image" in bad.json()["detail"]
+    assert bad.status_code == 422 and "could not be opened" in bad.json()["detail"]
     no_key = client.post("/api/scan", files={"screenshot": ("a.png", png(), "image/png")})
     assert "Gemini API key" in no_key.json()["detail"]
 
@@ -575,3 +575,18 @@ def test_copied_brand_names(host):
 @pytest.mark.parametrize("host", ["grow.com", "example.com", "charity.org"])
 def test_ordinary_names_are_not_copies(host):
     assert link.imitated_brand(host) is None
+
+
+@pytest.mark.parametrize("kind", ["PNG", "JPEG", "WEBP", "GIF", "BMP", "TIFF", "HEIF", "AVIF", "ICO", "JPEG2000"])
+def test_every_common_picture_opens(client, kind):
+    import app.images  # registers iPhone photos
+    buffer = io.BytesIO()
+    Image.new("RGB", (120, 120), "white").save(buffer, kind)
+    # The name and type are wrong on purpose: only the content matters.
+    response = client.post("/api/picture", files={"picture": ("photo.png", buffer.getvalue(), "application/octet-stream")})
+    assert response.status_code == 200 and response.content[:2] == b"\xff\xd8"
+
+
+def test_other_files_are_refused(client):
+    for data in (b"hello", b"%PDF-1.4", b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n"):
+        assert client.post("/api/picture", files={"picture": ("a.png", data, "image/png")}).status_code == 422

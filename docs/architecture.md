@@ -81,6 +81,7 @@ flowchart LR
 | --- | --- |
 | `POST /api/scan` | Form fields `message`, `entity`, `language`, `screenshot`. Streams events, one JSON object per line: `agent_start`, `agent_step`, `agent_done`, then `result` or `error` |
 | `POST /api/chat` | JSON `messages`, `language`. Streams `agent_step`, then `reply` or `error` |
+| `POST /api/picture` | Turns a picture the browser cannot open into a JPEG. Nothing is stored |
 | `POST /api/payment-check` | JSON `payload` holding a UPI ID, link or QR contents |
 | `GET /api/scams` | Filters `q`, `category`, `verdict`, `source`, `page`, `page_size` |
 | `POST /api/reports` | JSON `title`, `message`, `category`, `indicator` |

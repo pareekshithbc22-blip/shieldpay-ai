@@ -67,8 +67,6 @@
   --mint: #193a2d; --sunny: #43371b; --rose: #42222a; --peach: #1d2d26; --sky: #19312f; --lilac: #25311f;
   color-scheme: dark;
 }
-[data-text="large"] { font-size: 112.5%; }
-[data-text="largest"] { font-size: 125%; }
 
 @layer base {
   html { overflow-x: clip; -webkit-text-size-adjust: 100%; background: var(--page); scroll-behavior: smooth; scroll-padding-top: 5rem; }

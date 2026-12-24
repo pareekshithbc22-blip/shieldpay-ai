@@ -21,16 +21,16 @@ function useCardText() {
   };
 }
 
-/** Findings with their colour, detail and source. Also used by the QR page. */
+/** Findings with their colour, detail and source, in two even columns on wide screens. Also used by the QR page. */
 export function SignalList({ cards }) {
   const cardText = useCardText();
   return (
-    <ul className="divide-y divide-line">
+    <ul className="-mt-px grid overflow-hidden lg:grid-cols-2 lg:gap-x-10">
       {cards.map((card, index) => {
         const { icon: Mark, color, label } = SIGNALS[card.signal];
         const [title, detail] = cardText(card);
         return (
-          <li key={index} className="flex gap-3 py-3.5">
+          <li key={index} className="flex gap-3 border-t border-line py-4 lg:last:odd:col-span-2">
             <Mark size={20} className={`mt-0.5 shrink-0 ${color}`} role="img" aria-label={label} />
             <div className="min-w-0 wrap-anywhere">
               <p className="font-semibold leading-snug">

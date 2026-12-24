@@ -33,6 +33,12 @@ export function getScams(filters, signal) {
   return request(`/api/scams?${query}`, { signal }).then((response) => response.json());
 }
 
+export async function convertPicture(file) {
+  const body = new FormData();
+  body.append("picture", file, file.name || "picture");
+  return (await request("/api/picture", { method: "POST", body })).blob();
+}
+
 export const getPhone = () => getJson("/api/phone");
 
 export async function translateTexts(language, texts) {

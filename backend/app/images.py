@@ -1,4 +1,4 @@
-"""Validates screenshots and strips their metadata before anything else sees them."""
+"""Opens any common kind of picture and strips their metadata before anything else sees them."""
 from __future__ import annotations
 
 import io
@@ -6,8 +6,17 @@ import warnings
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-MAX_BYTES = 8 * 1024 * 1024
-MAX_PIXELS = 40_000_000
+try:
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()  # iPhone photos
+except ImportError:  # the app still works without it
+    pass
+
+MAX_BYTES = 25 * 1024 * 1024
+MAX_PIXELS = 120_000_000
+# Everything a phone or computer saves pictures as. Formats that need other programs to open are left out.
+WANTED = ("PNG", "JPEG", "MPO", "WEBP", "HEIF", "AVIF", "GIF", "BMP", "DIB", "TIFF", "ICO", "JPEG2000", "TGA", "PPM", "PCX", "SGI", "QOI")
 MAX_SIDE = 2000
 
 
@@ -18,13 +27,15 @@ class ImageError(Exception):
 def prepare(data: bytes) -> bytes:
     """Return a clean JPEG with no EXIF data, such as location."""
     if len(data) > MAX_BYTES:
-        raise ImageError("This image is larger than 8 MB. Crop it or take a new screenshot.")
+        raise ImageError("This picture is larger than 25 MB. Take a screenshot of it and use that.")
+    Image.init()
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", Image.DecompressionBombWarning)
-            image = Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"])
+            image = Image.open(io.BytesIO(data), formats=[name for name in WANTED if name in Image.OPEN])
             if image.width * image.height > MAX_PIXELS:
-                raise ImageError("This image has too many pixels. Crop it and try again.")
+                raise ImageError("This picture is too large. Take a screenshot of it and use that.")
+            image.draft("RGB", (MAX_SIDE, MAX_SIDE))  # opens very large photos faster
             image = ImageOps.exif_transpose(image)
             if image.mode in ("RGBA", "LA", "P"):
                 image = image.convert("RGBA")
@@ -37,4 +48,4 @@ def prepare(data: bytes) -> bytes:
             image.save(output, "JPEG", quality=88)
             return output.getvalue()
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
-        raise ImageError("This file is not a readable image. Use a PNG, JPG or WebP screenshot.") from exc
+        raise ImageError("This picture could not be opened. Take a screenshot of it and use that.") from exc

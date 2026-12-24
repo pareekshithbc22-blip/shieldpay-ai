@@ -12,7 +12,7 @@ cd backend
 .venv\Scripts\python -m pytest
 ```
 
-**Result: 125 passed, 0 failed.**
+**Result: 136 passed, 0 failed.**
 
 | Area | What is checked |
 | --- | --- |
@@ -27,6 +27,7 @@ cd backend
 | Hidden orders | Marked text reaches the AI, the marking cannot be faked, orders to the AI are flagged |
 | Ordinary chat | “Ok”, “Good night” and safety advice are not flagged |
 | Privacy | Phones, UPI IDs, Aadhaar, PAN, emails and names are removed before saving. OTPs are hidden from the AI |
+| Pictures | Ten picture types open, including iPhone photos. Files that are not pictures are refused |
 | Errors | Missing key, wrong key, busy model, no internet, unreadable image |
 | Languages | Safety advice exists in all 13 languages. A translation that loses a number is rejected. Translations are reused |
 | Dashboard and phone | Totals, seven-day counts, phone address only when phone mode is on |

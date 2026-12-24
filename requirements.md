@@ -10,7 +10,7 @@ Priority: **M** = must have, **S** = should have. Status describes this version.
 | --- | --- | --- | --- |
 | FR-01 | accept a pasted message of up to 8,000 characters | M | Done |
 | FR-02 | accept a phone number, UPI ID, company or app name | M | Done |
-| FR-03 | accept a PNG, JPG or WebP screenshot of up to 8 MB by choosing, dropping or pasting | M | Done |
+| FR-03 | accept any common type of picture, including iPhone photos, of up to 25 MB by choosing, dropping or pasting | M | Done |
 | FR-04 | read the text inside a screenshot | M | Built, not tested live |
 | FR-05 | detect threats, urgency, secrecy, guaranteed returns, APK files, code requests, upfront fees, mule offers and impersonation | M | Done |
 | FR-06 | compare the message with stored scam patterns | M | Done |
@@ -54,7 +54,7 @@ Priority: **M** = must have, **S** = should have. Status describes this version.
 | FR-37 | reject a translation that loses a number or web address | M | Done |
 | FR-38 | open on a phone on the same Wi-Fi by scanning a code | M | Built, not tested on a real phone |
 | FR-39 | be installable as an app where the browser allows it | S | Built, not tested on a real phone |
-| FR-40 | offer four colour looks and three text sizes | S | Done |
+| FR-40 | offer four colour looks | S | Done |
 | FR-41 | show yearly fraud figures from government releases, with links | S | Done |
 | FR-42 | show a different design on phones: a first screen with only the name and one button, a simple home and a tab bar | M | Done |
 | FR-43 | show a 3D scene of payment requests meeting a shield on the website, and never load it on phones | S | Done |
@@ -102,7 +102,7 @@ Priority: **M** = must have, **S** = should have. Status describes this version.
 | Browser | Current Chrome, Edge, Firefox or Safari | User interface. Voice typing depends on the browser |
 | Gemini API key | Free tier | AI features |
 
-**Python packages** (exact ranges in `backend/requirements.txt`): fastapi, uvicorn, pydantic, google-genai, python-dotenv, python-multipart, pillow, segno. Tests also use pytest and httpx.
+**Python packages** (exact ranges in `backend/requirements.txt`): fastapi, uvicorn, pydantic, google-genai, python-dotenv, python-multipart, pillow, pillow-heif, segno. Tests also use pytest and httpx.
 
 **JavaScript packages** (exact versions in `frontend/package.json`): react, react-dom, framer-motion, lucide-react, jsqr, three, Bricolage Grotesque, DM Sans and nine Anek font packages, vite, tailwindcss.
 

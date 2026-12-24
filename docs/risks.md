@@ -29,7 +29,7 @@
 | Screenshot | No | To Google Gemini if a key is set, as it is |
 | Chat | No | To Google Gemini, with the same numbers hidden |
 | Interface text | Yes, translated | To Google Gemini, once per sentence and language |
-| QR picture | No | No. It is read in the browser |
+| QR picture | No | No. It is read in the browser. If the browser cannot open that type of picture, the app’s own server converts it |
 | Rescue plan | In the browser only | No |
 | Link domains | In the local database | To DNS, RDAP and WHOIS services. A short link’s own service is contacted |
 | Company and trick names | Yes | To Google News |

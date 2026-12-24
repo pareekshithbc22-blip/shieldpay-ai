@@ -45,15 +45,15 @@ export default function PracticePage() {
   }
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex flex-col">
       <h1 className="text-3xl leading-tight sm:text-[2.3rem]">{tr("Scam or genuine?")}</h1>
       <div className="mt-5 flex gap-1.5" role="img" aria-label={`Question ${index + 1} of ${round.length}`}>
         {round.map((_, i) => <span key={i} className={`h-2 flex-1 rounded-full transition-colors ${answers[i] === true ? "bg-safe" : answers[i] === false ? "bg-danger" : i === index ? "bg-accent" : "bg-raised"}`} />)}
       </div>
       <AnimatePresence mode="wait">
-        <motion.article key={index} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.22 }} className="mt-6">
-          <div className="glass min-h-44 rounded-3xl rounded-tl-md p-6 sm:p-8">
+        <motion.article key={index} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.22 }} className="mt-6 flex flex-1 flex-col">
+          <div className="glass min-h-44 flex-1 rounded-3xl rounded-tl-md p-6 sm:p-8">
             <p className="font-medium text-soft">{tr(question.from)}</p>
             <p className="mt-2 text-2xl font-medium leading-snug">{tr(question.text)}</p>
           </div>

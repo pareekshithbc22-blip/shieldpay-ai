@@ -115,8 +115,8 @@ export default function RescuePage() {
         <a href="tel:1930" className="btn min-h-16 bg-danger px-8 text-2xl font-bold text-page hover:brightness-110"><Phone size={26} aria-hidden /> 1930</a>
       </section>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="grid gap-6">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid content-start gap-6 lg:content-stretch">
           <fieldset className="glass rounded-2xl p-5">
             <legend className="float-left mb-3 w-full text-xl font-semibold">{tr("What happened?")}</legend>
             <div className="clear-both grid gap-1">
@@ -138,13 +138,13 @@ export default function RescuePage() {
           </div>
         </div>
 
-        <section aria-labelledby="plan">
+        <section aria-labelledby="plan" className="flex flex-col">
           <div className="flex items-baseline justify-between gap-4">
             <h2 id="plan" className="text-2xl font-semibold">{tr("Your rescue plan")}</h2>
             <span role="status" className="tabular-nums text-soft">{tr("{done} of {total} done", { done, total: steps.length })}</span>
           </div>
           <div aria-hidden className="mt-3 h-2 overflow-hidden rounded-full bg-raised"><motion.div className="h-full rounded-full bg-safe" initial={false} animate={{ width: `${(done / steps.length) * 100}%` }} /></div>
-          <ol className="mt-5 grid gap-3">
+          <ol className="mt-5 grid flex-1 gap-3">
             {steps.map((step) => {
               const checked = state.done.includes(step.id);
               const outside = step.action?.href.startsWith("https");

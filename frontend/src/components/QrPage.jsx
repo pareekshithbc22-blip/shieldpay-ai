@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { BanknoteArrowUp, Camera, CircleAlert, ImageUp, OctagonAlert, ShieldQuestion } from "lucide-react";
 import { checkPayment } from "../api.js";
 import { SignalList } from "./EvidenceSection.jsx";
+import { openPicture, PICTURE_ACCEPT } from "../picture.js";
 import { useTr } from "../i18n.jsx";
 
 const LEVELS = {
@@ -17,22 +18,26 @@ const RULES = [
   ["Look at the sticker", "In shops, scammers paste their code over the real one. Ask the shopkeeper to confirm the name.", "bg-peach"],
 ];
 
-async function decode(image, width, height) {
+async function decode(image, width, height, thorough = false) {
   const { default: jsQR } = await import("jsqr");
-  // Large photos are scaled down, and a second size is tried because small codes need more detail.
-  for (const limit of [900, 1800]) {
-    const scale = Math.min(1, limit / Math.max(width, height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const code = jsQR(pixels.data, pixels.width, pixels.height);
-    if (code?.data) return code.data;
-    if (scale === 1) break;
+  // Large photos are scaled down, and other sizes are tried because small codes need more detail.
+  // For a chosen picture, the middle is also searched, where the code usually is.
+  for (const part of thorough ? [1, 0.6] : [1]) {
+    for (const limit of thorough ? [900, 1800, 450] : [900, 1800]) {
+      const [w, h] = [width * part, height * part];
+      const scale = Math.min(1, limit / Math.max(w, h));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, (width - w) / 2, (height - h) / 2, w, h, 0, 0, canvas.width, canvas.height);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(pixels.data, pixels.width, pixels.height);
+      if (code?.data) return code.data;
+      if (scale === 1 && !thorough) break;
+    }
   }
   return null;
 }
@@ -94,26 +99,33 @@ export default function QrPage({ onCheck }) {
   }, [scanning, check]);
 
   async function readFile(chosen) {
-    if (!chosen) return;
+    if (!chosen) return undefined;
     setError("");
     setOutcome(null);
+    let picture;
     try {
-      const image = await createImageBitmap(chosen);
-      const data = await decode(image, image.width, image.height);
-      image.close();
+      picture = await openPicture(chosen);
+    } catch (problem) {
+      return setError(problem.message);
+    }
+    try {
+      const data = await decode(picture.image, picture.width, picture.height, true);
       if (data) check(data);
       else setError("No QR code was found in this picture. Crop it close to the code and try again.");
     } catch {
-      setError("This file could not be read. Use a PNG, JPG or WebP picture.");
+      setError("The QR reader did not load. Refresh the page and try again.");
+    } finally {
+      picture.close();
     }
+    return undefined;
   }
 
   const level = outcome && LEVELS[outcome.level];
   return (
     <div>
       <h1 className="text-3xl leading-tight sm:text-[2.3rem]">{tr("See who gets the money")}</h1>
-      <p className="mt-2 max-w-xl text-lg text-soft">{tr("Check a QR code, UPI ID or payment link before you open your UPI app. The picture stays on this device.")}</p>
-      <div className="mt-8 grid items-start gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      <p className="mt-2 max-w-xl text-lg text-soft">{tr("Check a QR code, UPI ID or payment link before you open your UPI app. The picture is never saved or sent to AI.")}</p>
+      <div className="mt-8 grid gap-5 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
         <div className="glass rounded-2xl p-5">
           <div onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); readFile(event.dataTransfer.files[0]); }}
             className="relative grid aspect-square place-items-center overflow-hidden rounded-xl border border-line bg-raised">
@@ -127,7 +139,7 @@ export default function QrPage({ onCheck }) {
           <div className="mt-4 grid grid-cols-2 gap-3">
             <button type="button" onClick={() => { setOutcome(null); setError(""); setScanning(!scanning); }} className="btn btn-main"><Camera size={19} aria-hidden /> {tr(scanning ? "Stop" : "Camera")}</button>
             <button type="button" onClick={() => file.current.click()} className="btn btn-plain"><ImageUp size={19} aria-hidden /> {tr("Upload")}</button>
-            <input ref={file} type="file" accept="image/*" className="hidden" onChange={(event) => { readFile(event.target.files[0]); event.target.value = ""; }} />
+            <input ref={file} type="file" accept={PICTURE_ACCEPT} className="hidden" onChange={(event) => { readFile(event.target.files[0]); event.target.value = ""; }} />
           </div>
           <form onSubmit={(event) => { event.preventDefault(); if (typed.trim().length >= 3) check(typed.trim()); }} className="mt-5">
             <label htmlFor="payid" className="mb-1.5 block font-semibold">{tr("Or type a UPI ID or link")}</label>
@@ -141,8 +153,8 @@ export default function QrPage({ onCheck }) {
         <div aria-live="polite">
           {error && <p role="alert" className="rounded-xl border border-danger/50 bg-danger/10 px-4 py-3">{tr(error)}</p>}
           {!outcome && !error && (
-            <div className="grid gap-4 text-lg leading-snug">
-              <div className="rounded-3xl mesh p-6 sm:p-8">
+            <div className="flex h-full flex-col gap-4 text-lg leading-snug">
+              <div className="flex-1 content-center rounded-3xl mesh p-6 sm:p-8">
               <p className="display text-2xl leading-tight">{tr("Scanning a QR code always sends money. It never brings money in.")}</p>
               <p className="mt-3">{tr("If a buyer, a refund agent or a “bank officer” tells you to scan or enter a PIN to receive money, it is a scam.")}</p>
               </div>
@@ -152,22 +164,27 @@ export default function QrPage({ onCheck }) {
             </div>
           )}
           {outcome && (
-            <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="rounded-2xl border-2 p-5" style={{ borderColor: level.color, background: `color-mix(in srgb, ${level.color} 10%, var(--panel))` }}>
+            <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="flex h-full flex-col rounded-2xl border-2 p-5 sm:p-6" style={{ borderColor: level.color, background: `color-mix(in srgb, ${level.color} 10%, var(--panel))` }}>
               <h2 className="flex items-start gap-3 text-2xl font-bold leading-tight" style={{ color: level.color }}><level.icon size={28} className="shrink-0" aria-hidden /> {tr(level.title)}</h2>
               {outcome.kind === "upi" && (
                 <p className="mt-4 flex items-start gap-3 rounded-xl bg-ink px-4 py-3 text-lg font-bold leading-snug text-page"><BanknoteArrowUp size={24} className="shrink-0" aria-hidden /> {outcome.amount ? tr("If you pay, ₹{amount} will leave your account.", { amount: outcome.amount }) : tr("If you pay, money will leave your account.")}</p>
               )}
-              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 wrap-anywhere">
+              <dl className="mt-3 divide-y divide-line text-lg wrap-anywhere">
                 {[["Payee name", outcome.payee_name], ["UPI ID", outcome.upi_id], ["Amount", outcome.amount && `₹${outcome.amount}`], ["Note", outcome.note], ["Contents", outcome.kind !== "upi" && outcome.payload]].filter(([, value]) => value)
-                  .map(([name, value]) => <div key={name} className="contents"><dt className="text-soft">{tr(name)}</dt><dd className="font-semibold">{value}</dd></div>)}
+                  .map(([name, value]) => <div key={name} className="grid grid-cols-[8rem_1fr] gap-4 py-3"><dt className="text-soft">{tr(name)}</dt><dd className="font-semibold">{value}</dd></div>)}
               </dl>
-              <SignalList cards={outcome.cards} />
-              <p className="mt-2 border-t border-line pt-3 leading-snug">{tr("The payee name inside a QR code can be faked. Trust the name your UPI app shows on the payment screen.")}</p>
+              <p className="mt-auto border-t border-line pt-4 leading-snug">{tr("The payee name inside a QR code can be faked. Trust the name your UPI app shows on the payment screen.")}</p>
               <button type="button" onClick={() => onCheck(outcome.payload)} className="btn btn-plain mt-4 w-full">{tr("Run a full check with all agents")}</button>
             </motion.section>
           )}
         </div>
       </div>
+      {outcome && (
+        <section aria-labelledby="qr-why" className="glass mt-5 rounded-2xl px-5 pb-2 pt-5 sm:px-6">
+          <h2 id="qr-why" className="mb-3 text-2xl font-semibold">{tr("What we found")}</h2>
+          <SignalList cards={outcome.cards} />
+        </section>
+      )}
     </div>
   );
 }

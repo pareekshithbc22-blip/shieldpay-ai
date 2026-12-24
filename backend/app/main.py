@@ -1,6 +1,7 @@
 """ShieldPay AI web API."""
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import mimetypes
@@ -164,6 +165,15 @@ def phone_link(request: Request) -> dict:
             address = "127.0.0.1"
     url = f"http://{address}:{request.url.port or 80}"
     return {"enabled": True, "url": url, "qr": segno.make(url).svg_data_uri(scale=6, border=3, dark="#0b3b2c", light="#ffffff")}
+
+
+@app.post("/api/picture")
+async def open_picture(picture: Annotated[UploadFile, File()]) -> Response:
+    """Turn a picture that the browser cannot open, such as an iPhone photo, into a JPEG. Nothing is stored."""
+    try:
+        return Response(await asyncio.to_thread(prepare, await picture.read(MAX_BYTES + 1)), media_type="image/jpeg")
+    except ImageError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/api/payment-check")

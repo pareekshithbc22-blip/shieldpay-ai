@@ -70,19 +70,15 @@ export function MyChecksPage() {
 }
 
 const LOOKS = [["emerald", "Emerald", "#0b3b2c", "#16b978", "#d6f79a"], ["ocean", "Ocean", "#0c3350", "#1f9fd6", "#b5f0ee"], ["plum", "Plum", "#35164a", "#a05be0", "#ffd3e6"], ["night", "Night", "#0c1512", "#1b5a45", "#7fe3b4"]];
-const SIZES = [["normal", "Normal", "text-lg"], ["large", "Large", "text-xl"], ["largest", "Largest", "text-2xl"]];
 
 export function SettingsPage({ installer, onInstall }) {
   const { language, setLanguage, tr } = useLanguage();
   const [look, setLook] = useState(() => { const saved = savedValue("shieldpay-look", "emerald"); return LOOKS.some(([id]) => id === saved) ? saved : "emerald"; });
-  const [size, setSize] = useState(() => savedValue("shieldpay-text", "normal"));
-  const choose = (name, key, setter) => (value) => {
-    document.documentElement.dataset[name] = value;
-    saveValue(key, value);
-    setter(value);
+  const pickLook = (value) => {
+    document.documentElement.dataset.look = value;
+    saveValue("shieldpay-look", value);
+    setLook(value);
   };
-  const pickLook = choose("look", "shieldpay-look", setLook);
-  const pickSize = choose("text", "shieldpay-text", setSize);
   const box = "rounded-2xl border-2 bg-panel p-3 text-left font-semibold aria-pressed:border-action aria-pressed:bg-mint border-line";
   return (
     <div className="grid gap-9">
@@ -96,10 +92,6 @@ export function SettingsPage({ installer, onInstall }) {
             </button>
           ))}
         </div>
-      </section>
-      <section aria-labelledby="size">
-        <h2 id="size" className="text-xl font-bold">{tr("Text size")}</h2>
-        <div className="mt-3 grid grid-cols-3 gap-3 sm:max-w-lg">{SIZES.map(([id, name, style]) => <button key={id} type="button" aria-pressed={size === id} onClick={() => pickSize(id)} className={`${box} min-h-16 !text-center ${style}`}>{tr(name)}</button>)}</div>
       </section>
       <section aria-labelledby="lang">
         <h2 id="lang" className="text-xl font-bold">{tr("Language")}</h2>
@@ -123,7 +115,7 @@ export function PhonePage() {
     <div>
       <h1 className="text-3xl leading-tight sm:text-[2.3rem]">{tr("Use it on your phone")}</h1>
       <p className="mt-2 max-w-2xl text-lg text-soft">{tr("The same app fits a phone screen. This computer must stay on while the phone uses it.")}</p>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-3xl mesh p-6 sm:p-8">
           {phone?.enabled ? <><img src={phone.qr} alt={tr("QR code that opens ShieldPay AI on your phone")} className="w-60 rounded-2xl" /><p className="mt-3 text-xl font-bold wrap-anywhere">{phone.url}</p></> : <MonitorSmartphone size={72} strokeWidth={1.4} className="text-sun" aria-hidden />}
           <ol className="mt-6 grid gap-4 text-lg leading-snug">{steps.map((step, index) => <li key={step} className="flex gap-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-sun font-bold text-on-sun">{index + 1}</span> {tr(step)}</li>)}</ol>

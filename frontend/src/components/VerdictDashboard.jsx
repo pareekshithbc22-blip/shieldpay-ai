@@ -60,13 +60,17 @@ export default function VerdictDashboard({ t, result, checkedText, onReset, onAs
         </div>
       )}
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section aria-labelledby="next-title">
-          <h2 id="next-title" className="mb-3 text-2xl font-semibold">{t.next}</h2>
+      {/* Two boxes of the same height, then the long lists at full width, so no side ends early. */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section aria-labelledby="next-title" className="glass rounded-2xl p-5 sm:p-6">
+          <h2 id="next-title" className="mb-4 text-2xl font-semibold">{t.next}</h2>
           <ol className="grid list-decimal gap-3 pl-6 marker:font-bold marker:text-soft">
             {result.action_steps.map((step) => <li key={step} className="pl-1 leading-snug">{step}</li>)}
           </ol>
-          <div className="no-print mt-6 grid gap-3">
+        </section>
+        <section aria-label={t.messageLabel} className="glass flex flex-col gap-5 rounded-2xl p-5 sm:p-6">
+          {checkedText && <blockquote className="max-h-52 flex-1 overflow-y-auto rounded-xl bg-raised p-4 leading-snug wrap-anywhere">{checkedText}</blockquote>}
+          <div className="no-print mt-auto grid gap-3">
             {highRisk && (
               <>
                 <button type="button" onClick={() => setComplaintOpen(true)} className="btn btn-main"><FileText size={19} aria-hidden /> {t.complaint}</button>
@@ -75,18 +79,15 @@ export default function VerdictDashboard({ t, result, checkedText, onReset, onAs
             )}
             <button type="button" onClick={onReset} className="btn btn-plain"><RotateCcw size={18} aria-hidden /> {t.another}</button>
           </div>
-          {checkedText && <blockquote className="mt-6 max-h-52 overflow-y-auto border-l-2 border-line pl-4 text-base leading-snug text-soft wrap-anywhere">{checkedText}</blockquote>}
         </section>
-        <div className="grid gap-8">
-          {result.trace.length > 0 && (
-            <section aria-labelledby="trace-title">
-              <h2 id="trace-title" className="mb-3 text-2xl font-semibold">{t.trace}</h2>
-              <TraceList t={t} steps={result.trace} />
-            </section>
-          )}
-          <EvidenceSection t={t} result={result} />
-        </div>
       </div>
+      {result.trace.length > 0 && (
+        <section aria-labelledby="trace-title">
+          <h2 id="trace-title" className="mb-3 text-2xl font-semibold">{t.trace}</h2>
+          <TraceList t={t} steps={result.trace} wide />
+        </section>
+      )}
+      <EvidenceSection t={t} result={result} />
       {complaintOpen && <ComplaintModal draft={result.complaint_draft} onClose={() => setComplaintOpen(false)} />}
     </div>
   );

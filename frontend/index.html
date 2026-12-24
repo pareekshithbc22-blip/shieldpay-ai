@@ -14,9 +14,7 @@
     <script>
       try {
         const look = JSON.parse(localStorage.getItem("shieldpay-look"));
-        const text = JSON.parse(localStorage.getItem("shieldpay-text"));
         if (look) document.documentElement.dataset.look = look;
-        if (text) document.documentElement.dataset.text = text;
       } catch (error) {
         document.documentElement.dataset.look = "emerald";
       }
