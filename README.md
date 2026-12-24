@@ -1,117 +1,83 @@
 # ShieldPay AI
 
-Checks a message, link, payment ID or screenshot for scam signs before you send money. Works in English and 12 Indian languages, on a computer and on a phone.
+**Hold the payment. Check it first.**
+
+ShieldPay AI checks a message, link, UPI ID, QR code or screenshot for scam signs **before** you send money. It is built for people in India and works in English and 12 Indian languages.
 
 ![The website, and the phone app beside it](docs/images/preview.jpg)
 
-| Document | What is in it |
-| --- | --- |
-| [project.md](project.md) | Problem statement, objectives, scope, users, features |
-| [requirements.md](requirements.md) | Functional and non-functional requirements, software and hardware needs |
-| **[research/](research/README.md)** | **Research and development: 9 papers, 5 GitHub projects, experiments and what we changed** |
-| [docs/problem_statement.md](docs/problem_statement.md) | The problem, in short |
-| [docs/architecture.md](docs/architecture.md) | System parts, agents, database, API and main choices |
-| [docs/detection_strategy.md](docs/detection_strategy.md) | How a scam is recognised and scored |
-| [docs/agent_strategy.md](docs/agent_strategy.md) | What each AI agent may decide |
-| [docs/guardrails_strategy.md](docs/guardrails_strategy.md) | Protection against fooled AI, wrong answers and data leaks |
-| [docs/edge_cases.md](docs/edge_cases.md) | Unusual situations and what happens |
-| [docs/design.md](docs/design.md) | Website and phone design, languages |
-| [docs/project-plan.md](docs/project-plan.md) | Phases, status and future work |
-| [docs/test-plan.md](docs/test-plan.md) | Test cases and results |
-| [docs/risks.md](docs/risks.md) | Risks, limits, privacy and security |
-| [docs/user-guide.md](docs/user-guide.md) | How to use every page |
+## The problem
 
-## What you need
-
-- Python 3.11 or newer
-- Node.js 22.12 or newer
-- Optional: a free Gemini API key from https://aistudio.google.com/apikey
-
-Without a key the app still checks text and links with built-in rules. The key adds AI analysis, the AI-driven Investigator, the Ask AI chat and screenshot reading.
-
-## First run
-
-**On Windows, double-click `START.bat`.** It installs what is needed, builds the website, starts the app in one window and opens http://localhost:5173.
-
-**To see the phone app on this computer,** open “Use on phone” in the dashboard and press **Open phone preview**.
-
-**To use it on a phone,** double-click `START-PHONE.bat` instead and scan the code on the “Use on phone” page. Do this on your home Wi-Fi only: anyone on that network can open the app while it runs.
-
-The steps below are for working on the code.
-
-Open two terminals in the `shieldpay-ai` folder.
-
-**Terminal 1, backend (macOS or Linux)**
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python -m app.seed
-uvicorn app.main:app --reload --port 8000
-```
-
-**Terminal 1, backend (Windows PowerShell)**
-
-```powershell
-cd backend
-py -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-.venv\Scripts\python -m app.seed
-.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
-```
-
-Put your key in `backend/.env` as `GEMINI_API_KEY=...` and save. The app picks it up by itself.
-
-**Terminal 2, frontend**
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. The API reference is at http://localhost:8000/docs.
-
-To run everything from one port, run `npm run build` in `frontend`, restart the backend and open http://localhost:8000.
-
-`python -m app.seed --reset` deletes all saved checks and reports and restores the 15 starting patterns.
-
-## Cost: what is free and what is not
-
-| Part | Cost |
-| --- | --- |
-| `gemini-helium` and `gemini-3.5-flash-lite` text and image analysis | Free tier, rate-limited |
-| Google Search grounding on those models | **Not in the free tier.** Needs a Gemini project with billing |
-| Google News RSS, RDAP, WHOIS, DNS | Free, no key |
-
-Agent 3 tries Google Search first. If Google refuses, it reads free Google News headlines instead and does not try Search again for 15 minutes. If your project has billing on, Search beyond Google's monthly allowance is charged. Set `ENABLE_SEARCH_GROUNDING=false` to rule that out. Prices change, so check https://ai.google.dev/gemini-api/docs/pricing.
+In 2025, people in India reported losing **₹22,495 crore** to online fraud, according to the [Ministry of Home Affairs](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226441). Most help comes after the money is gone. ShieldPay AI helps in the moment before the payment.
 
 ## How it works
 
-Five agents run in order: Red flags, Links, Reports and registries, Investigator, Verdict. The Investigator chooses its own tools through Gemini function calling. See [docs/architecture.md](docs/architecture.md) for the details and the API.
+Five AI agents check every message, one after another:
 
-One check uses about 4 to 9 Gemini requests. The first visit to a page in a new language uses a few more to translate it. Lower `AGENT_MAX_STEPS` in `.env` if you reach the free limit often.
+| Agent | What it does |
+| --- | --- |
+| 1. Red flags | Finds tricks such as fear, hurry, secrecy and requests for an OTP |
+| 2. Links | Checks whether a website address is fake, without opening it |
+| 3. Reports and registries | Looks for fraud news and official websites |
+| 4. Investigator | Decides by itself which extra checks to run |
+| 5. Verdict | Gives a risk score, the reasons and the next steps |
+
+Fixed safety rules work beside the AI. When the evidence of a scam is strong, the AI cannot mark the message as safe.
+
+## Features
+
+| Feature | What you get |
+| --- | --- |
+| Check a message | A score out of 100, with the evidence and its source |
+| Scan QR | See who gets the money before you open your UPI app |
+| On a call now | Tap what the caller says and get an instant answer |
+| I already paid | A step-by-step rescue plan and a ready complaint draft |
+| Ask AI | A chat agent that can run the same checks |
+| Profit check | See what a promised return would really mean |
+| Learn | Scam guides, a practice quiz and a safety score |
+| Website and phone app | A 3D website for computers and a simple app design for phones |
+
+Basic checks also work without AI or internet.
+
+## Research and development
+
+We studied **9 research papers** and **5 open-source projects**, measured our own app, improved it and measured again.
+
+| Built-in rules only, without AI | Before | After |
+| --- | --- | --- |
+| Ordinary messages wrongly flagged (4,827 public SMS) | 23.6% | 3.8% |
+| Scams caught (24 test messages kept aside) | 13 | 21 |
+
+These are early results on small test sets, not the accuracy of the full app. The method and its limits are in [research/experiments.md](research/experiments.md).
+
+## Technology
+
+| Part | Used |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS, Framer Motion, three.js |
+| Backend | Python, FastAPI, SQLite |
+| AI | Google Gemini with function calling |
 
 ## Privacy
 
-Phone numbers, UPI IDs, emails, account and ID numbers, link paths and detected names are removed before anything is saved. Name removal is pattern-based and can miss some. Screenshots are never saved.
+- Phone numbers, UPI IDs, emails, account numbers and detected names are removed before anything is saved.
+- OTPs, PINs, card, Aadhaar and PAN numbers in typed text are hidden before the text goes to Gemini.
+- Screenshots go to Gemini as they are, and are never saved.
 
-With a key set, message text and screenshots go to Google. OTPs, PINs, card, Aadhaar and PAN numbers in typed text are hidden first, but a screenshot is sent as it is. Google may use free-tier content to improve its products.
+## Documents
 
-## Before putting it online
+| Document | What is in it |
+| --- | --- |
+| [Research](research/README.md) | Papers, GitHub projects and experiments |
+| [Problem statement](docs/problem_statement.md) | The problem, in short |
+| [Architecture](docs/architecture.md) | How the parts fit together |
+| [Detection strategy](docs/detection_strategy.md) | How a scam is recognised and scored |
+| [Agent strategy](docs/agent_strategy.md) | What each AI agent may decide |
+| [Guardrails strategy](docs/guardrails_strategy.md) | Protection against mistakes and misuse |
+| [Edge cases](docs/edge_cases.md) | Unusual situations and what happens |
+| [Project document](project.md) | Aim, users, scope and features |
+| [User guide](docs/user-guide.md) | How to use every page |
 
-This version is meant for one computer. A public site also needs HTTPS, rate limits, moderation of user reports, its own privacy notice and a check of the Google News RSS terms.
+## Please note
 
-## Tests
-
-```bash
-cd backend
-pip install -r requirements-dev.txt
-python -m pytest
-```
-
-To measure the built-in rules on the test messages, run `python -m evaluation.run`.
+ShieldPay AI can make mistakes and is not a government service. If you have lost money, call **1930** or visit [cybercrime.gov.in](https://cybercrime.gov.in).
