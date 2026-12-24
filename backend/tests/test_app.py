@@ -590,3 +590,62 @@ def test_every_common_picture_opens(client, kind):
 def test_other_files_are_refused(client):
     for data in (b"hello", b"%PDF-1.4", b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n"):
         assert client.post("/api/picture", files={"picture": ("a.png", data, "image/png")}).status_code == 422
+
+
+# ---------- the public website ----------
+
+@pytest.fixture
+def public(client, monkeypatch):
+    import app.visitors as visitors
+    monkeypatch.setattr(visitors, "PUBLIC", True)
+    monkeypatch.setattr(main, "PUBLIC", True)
+    visitors._calls.clear()
+    yield client
+    visitors._calls.clear()
+
+
+def test_visitors_never_see_each_other(public):
+    anna, ravi = {"X-Visitor": "a" * 32}, {"X-Visitor": "b" * 32}
+    public.post("/api/scan", data={"message": ARREST}, headers=anna)
+    public.post("/api/reports", json={"title": "Anna report", "message": "Lamp seller asks for coins before Friday noon", "category": "Other"}, headers=anna)
+    mine = lambda who: public.get("/api/scams", params={"page_size": 50}, headers=who).json()["items"]
+    assert {r["source"] for r in mine(anna)} == {"seed", "scan", "community"}
+    assert {r["source"] for r in mine(ravi)} == {"seed"} and {r["source"] for r in mine({})} == {"seed"}
+    assert public.get("/api/stats", headers=anna).json()["total_scans"] == 1
+    assert public.get("/api/stats", headers=ravi).json()["total_scans"] == 0
+    assert "owner" not in mine(anna)[0]
+    # The same message from two people is kept twice, once for each.
+    public.post("/api/scan", data={"message": ARREST}, headers=ravi)
+    assert {r["source"] for r in mine(ravi)} == {"seed", "scan"} and public.get("/api/stats", headers=anna).json()["total_scans"] == 1
+    assert main.database.for_owner("b" * 32).similar("Lamp seller asks for coins before Friday noon") == []
+
+
+def test_public_requests_are_limited(public):
+    def ask(address):
+        return public.post("/api/scan", data={"message": "hello there"}, headers={"X-Forwarded-For": address}).status_code
+    assert [ask("1.1.1.1") for _ in range(11)] == [200] * 10 + [429]
+    assert ask("2.2.2.2") == 200
+
+
+def test_no_limits_on_your_own_computer(client):
+    assert {client.post("/api/payment-check", json={"payload": "shop@ybl"}).status_code for _ in range(40)} == {200}
+
+
+def test_older_database_files_still_open(tmp_path):
+    import sqlite3
+    from app.database import SCHEMA, Database
+    with sqlite3.connect(tmp_path / "old.db") as old:
+        old.executescript(SCHEMA)
+        old.execute("INSERT INTO records (fingerprint, source, title, message, category, verdict, risk_score, summary, created_at) VALUES ('x','scan','Old','Old','Other','SAFE',1,'s','2026-01-01')")
+    db = Database(tmp_path / "old.db")
+    db.initialise()
+    db.initialise()
+    assert db.search(source="scan").total == 1
+
+
+def test_public_key_comes_from_the_host(tmp_path, monkeypatch):
+    import app.config as config
+    monkeypatch.setenv("GEMINI_API_KEY", "from-host")
+    assert not config.load_settings(tmp_path / "none").has_api_key
+    monkeypatch.setattr(config, "PUBLIC", True)
+    assert config.load_settings(tmp_path / "none").api_key == "from-host"

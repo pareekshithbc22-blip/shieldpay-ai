@@ -1,4 +1,18 @@
-const UNREACHABLE = "The ShieldPay backend is not answering. Check that the ShieldPay window is still open, then try again.";
+import { savedValue, saveValue } from "./storage.js";
+
+// True on the public website, where many people share one server.
+export const ONLINE = import.meta.env.VITE_ONLINE === "1";
+const UNREACHABLE = ONLINE ? "The checker is not answering yet. It sleeps when nobody uses it and needs about a minute to wake up. Try again."
+  : "The ShieldPay backend is not answering. Check that the ShieldPay window is still open, then try again.";
+
+/** A random number that keeps this browser's checks apart from other visitors' checks. It holds nothing about the person. */
+let visitor = "";
+function visitorId() {
+  visitor ||= savedValue("shieldpay-visitor", "") || [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  saveValue("shieldpay-visitor", visitor);
+  return visitor;
+}
+
 
 async function readError(response) {
   try {
@@ -14,7 +28,7 @@ async function readError(response) {
 async function request(path, options) {
   let response;
   try {
-    response = await fetch(path, options);
+    response = await fetch(path, ONLINE ? { ...options, headers: { ...options?.headers, "X-Visitor": visitorId() } } : options);
   } catch (error) {
     if (error.name === "AbortError") throw error;
     throw new Error(UNREACHABLE);

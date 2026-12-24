@@ -1,3 +1,4 @@
+import { savedValue as read, saveValue as write } from "./storage.js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { translateTexts } from "./api.js";
 import { UI, VERDICT_WORDS } from "./content.js";
@@ -13,21 +14,6 @@ const STORE = "shieldpay-words-";
 const CHOICE = "shieldpay-language";
 const RETRY_MS = 60_000;
 const Context = createContext(null);
-
-function read(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-function write(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage can be blocked or full. Everything still works until the page closes.
-  }
-}
 
 /** Pairs every English phrase in one tree with the phrase at the same place in another. */
 function pair(english, other, into) {

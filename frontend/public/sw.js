@@ -1,6 +1,6 @@
 // Keeps the app's own files so that it opens fast and without a connection.
 // Checks and answers under /api/ always go to the server and are never stored here.
-const CACHE = "shieldpay-v9";
+const CACHE = "shieldpay-v10";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["/", "/manifest.webmanifest", "/icon-192.png"])).then(() => self.skipWaiting()));

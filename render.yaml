@@ -1,0 +1,13 @@
+# One free Render service runs everything: the website, the API and the AI agents.
+# Render asks for the Gemini key when you create the service. Never write the key in this file.
+services:
+  - type: web
+    name: shieldpay-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false

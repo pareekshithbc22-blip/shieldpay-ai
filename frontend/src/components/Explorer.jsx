@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Flag, Search } from "lucide-react";
-import { getScams, getStats } from "../api.js";
+import { getScams, getStats, ONLINE } from "../api.js";
 import { CATEGORIES, VERDICTS } from "../content.js";
 import ReportModal from "./ReportModal.jsx";
 import { useTr } from "../i18n.jsx";
@@ -13,7 +13,7 @@ const NO_FILTERS = { q: "", category: "", verdict: "", source: "", page: 1 };
 export function StatsBar({ stats }) {
   const tr = useTr();
   const items = [
-    ["Total scans", stats?.total_scans, "checks run on this computer"],
+    ["Total scans", stats?.total_scans, ONLINE ? "checks made in this browser" : "checks run on this computer"],
     ["Scams blocked", stats?.scams_blocked, "checks rated high risk"],
     ["Top threat category", stats?.top_threat, "across all stored records"],
   ];

@@ -1,6 +1,7 @@
-"""Settings, read only from backend/.env (never from the shell environment)."""
+"""Settings, read from backend/.env. The public website (SHIELDPAY_PUBLIC=1) uses the host's own secret settings instead."""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from dotenv import dotenv_values
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = BACKEND_DIR / ".env"
 PLACEHOLDER_KEYS = {"", "your_api_key_here"}
+# True on the public website. Each visitor then sees only their own checks, and requests are limited.
+PUBLIC = os.environ.get("SHIELDPAY_PUBLIC") == "1"
 THINKING_LEVELS = {"minimal", "low", "medium", "high"}
 
 
@@ -36,6 +39,8 @@ def _flag(value: str | None, default: bool) -> bool:
 
 def load_settings(env_path: Path = ENV_PATH) -> Settings:
     values = dotenv_values(env_path) if env_path.exists() else {}
+    if PUBLIC:
+        values = {**values, **os.environ}
 
     def text(name: str, default: str) -> str:
         return (values.get(name) or "").strip() or default

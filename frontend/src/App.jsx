@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { BookOpen, Bot, Calculator, GraduationCap, HeartPulse, History, House, KeyRound, Library, LifeBuoy, LoaderCircle, Menu, Phone, PhoneCall, QrCode, Settings, ShieldCheck, Smartphone, X } from "lucide-react";
-import { getHealth } from "./api.js";
+import { getHealth, ONLINE } from "./api.js";
 import AskPage from "./components/AskPage.jsx";
 import CallPage from "./components/CallPage.jsx";
 import Explorer from "./components/Explorer.jsx";
@@ -89,12 +89,16 @@ export default function App() {
   }, []);
   useEffect(() => { document.title = inside ? `${tr(PAGES[page] ?? "More")} | ShieldPay AI` : "ShieldPay AI"; }, [page, inside, tr]);
 
-  const checkHealth = useCallback(() => getHealth().then((health) => setNotice(health.message ?? "")).catch((error) => setNotice(error.message)), []);
+  const checkHealth = useCallback(() => {
+    // The free online server sleeps when unused, so tell people why the first answer takes longer.
+    const slow = ONLINE && setTimeout(() => setNotice("The checker is waking up. The first check can take about a minute."), 3000);
+    return getHealth().finally(() => clearTimeout(slow)).then((health) => setNotice(health.message ?? "")).catch((error) => setNotice(error.message));
+  }, []);
   useEffect(() => { checkHealth(); }, [checkHealth]);
   useEffect(() => {
     // While something is missing, look again so that the bar disappears once the key is saved.
     if (!notice) return undefined;
-    const timer = setInterval(checkHealth, 5000);
+    const timer = setInterval(checkHealth, ONLINE ? 20000 : 5000);
     return () => clearInterval(timer);
   }, [notice, checkHealth]);
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, MonitorSmartphone, Phone, Smartphone } from "lucide-react";
-import { getPhone, getScams, getStats } from "../api.js";
+import { getPhone, getScams, getStats, ONLINE } from "../api.js";
 import { LANGUAGES, savedValue, saveValue, useLanguage, useTr } from "../i18n.jsx";
 import WeekChart from "./WeekChart.jsx";
 import { Record } from "./Explorer.jsx";
@@ -51,7 +51,7 @@ export function MyChecksPage() {
   return (
     <div>
       <h1 className="text-3xl leading-tight sm:text-[2.3rem]">{tr("My checks")}</h1>
-      <p className="mt-2 max-w-2xl text-lg text-soft">{tr("The latest 50 checks run on this computer. Names, numbers and IDs are removed.")}</p>
+      <p className="mt-2 max-w-2xl text-lg text-soft">{tr(ONLINE ? "The latest 50 checks made in this browser. Names, numbers and IDs are removed, and the list is cleared from time to time." : "The latest 50 checks run on this computer. Names, numbers and IDs are removed.")}</p>
       {error && <p role="alert" className="mt-6 rounded-xl border border-danger/50 bg-danger/10 px-4 py-3">{tr(error)}</p>}
       {stats && (
         <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -107,14 +107,14 @@ export function PhonePage() {
   const tr = useTr();
   const [phone, setPhone] = useState(null);
   useEffect(() => { getPhone().then(setPhone).catch(() => setPhone({ enabled: false })); }, []);
-  const steps = phone?.enabled
+  const steps = ONLINE ? ["Open the phone’s camera and point it at the code.", "Tap the link.", "In the phone’s browser menu, choose “Add to Home screen”."] : phone?.enabled
     ? ["Connect your phone to the same Wi-Fi as this computer.", "Open the phone’s camera and point it at the code.", "Tap the link. If Windows asks, allow access on private networks.", "In the phone’s browser menu, choose “Add to Home screen”."]
     : ["Close the ShieldPay window on this computer.", "In the project folder, double-click START-PHONE.bat.", "Come back to this page and scan the code that appears."];
-  const works = [["All checks, Ask AI, guides and the rescue plan", true], ["Uploading a photo of a QR code or a screenshot", true], ["Icon on the home screen", true], ["Live camera, voice typing and full app install", false]];
+  const works = [["All checks, Ask AI, guides and the rescue plan", true], ["Uploading a photo of a QR code or a screenshot", true], ["Icon on the home screen", true], ["Live camera, voice typing and full app install", ONLINE]];
   return (
     <div>
       <h1 className="text-3xl leading-tight sm:text-[2.3rem]">{tr("Use it on your phone")}</h1>
-      <p className="mt-2 max-w-2xl text-lg text-soft">{tr("The same app fits a phone screen. This computer must stay on while the phone uses it.")}</p>
+      <p className="mt-2 max-w-2xl text-lg text-soft">{tr(ONLINE ? "Scan the code to open the phone app. It can sit on your home screen like any other app." : "The same app fits a phone screen. This computer must stay on while the phone uses it.")}</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-3xl mesh p-6 sm:p-8">
           {phone?.enabled ? <><img src={phone.qr} alt={tr("QR code that opens ShieldPay AI on your phone")} className="w-60 rounded-2xl" /><p className="mt-3 text-xl font-bold wrap-anywhere">{phone.url}</p></> : <MonitorSmartphone size={72} strokeWidth={1.4} className="text-sun" aria-hidden />}
@@ -126,11 +126,11 @@ export function PhonePage() {
             <button type="button" onClick={() => window.open("/#welcome", "shieldpay-phone", "popup,width=412,height=860,left=80,top=40")} className="btn btn-main"><Smartphone size={19} aria-hidden /> {tr("Open phone preview")}</button>
           </div>
           <div className="glass rounded-2xl p-6">
-            <h2 className="text-xl font-bold">{tr("What works over Wi-Fi")}</h2>
+            <h2 className="text-xl font-bold">{tr(ONLINE ? "What works on a phone" : "What works over Wi-Fi")}</h2>
             <ul className="mt-3 grid gap-3">{works.map(([text, yes]) => <li key={text} className="flex items-start justify-between gap-4 leading-snug">{tr(text)} <strong className={yes ? "text-safe" : "text-warn"}>{tr(yes ? "Works" : "Needs https")}</strong></li>)}</ul>
-            <p className="mt-4 leading-snug text-soft">{tr("Phone browsers allow the camera, microphone and full install only on a secure https address. That needs the app to be put online.")}</p>
+            {!ONLINE && <p className="mt-4 leading-snug text-soft">{tr("Phone browsers allow the camera, microphone and full install only on a secure https address. That needs the app to be put online.")}</p>}
           </div>
-          <div className="rounded-2xl bg-sunny p-6 leading-snug"><strong>{tr("Use your home Wi-Fi only.")}</strong> {tr("While this is on, anyone on the same network can open the app and use your Gemini limit. Do not turn it on in a college, café or office network.")}</div>
+          {!ONLINE && <div className="rounded-2xl bg-sunny p-6 leading-snug"><strong>{tr("Use your home Wi-Fi only.")}</strong> {tr("While this is on, anyone on the same network can open the app and use your Gemini limit. Do not turn it on in a college, café or office network.")}</div>}
         </section>
       </div>
     </div>

@@ -45,6 +45,7 @@ flowchart LR
 | Only the Investigator chooses its own steps | Freedom where it helps, fixed checks where safety matters | Less freedom for the other agents |
 | SQLite | One file, nothing to install | Not made for many users at once |
 | One server for website and API | One command starts everything | Must be split for a large public site |
+| Online, one Render service runs everything | One address and one setup. See [deployment.md](deployment.md) | The free server sleeps when nobody uses it |
 | Website and phone app from one code base | A single app to maintain | The phone version is not in the Play Store |
 | No RAG and no vector database | The known-scam library is small, so word matching is enough | Similar meaning in different words can be missed |
 

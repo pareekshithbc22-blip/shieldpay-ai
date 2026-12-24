@@ -6,6 +6,8 @@ import warnings
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from .config import PUBLIC
+
 try:
     from pillow_heif import register_heif_opener
 
@@ -14,7 +16,7 @@ except ImportError:  # the app still works without it
     pass
 
 MAX_BYTES = 25 * 1024 * 1024
-MAX_PIXELS = 120_000_000
+MAX_PIXELS = 40_000_000 if PUBLIC else 120_000_000  # the free server has little memory
 # Everything a phone or computer saves pictures as. Formats that need other programs to open are left out.
 WANTED = ("PNG", "JPEG", "MPO", "WEBP", "HEIF", "AVIF", "GIF", "BMP", "DIB", "TIFF", "ICO", "JPEG2000", "TGA", "PPM", "PCX", "SGI", "QOI")
 MAX_SIDE = 2000

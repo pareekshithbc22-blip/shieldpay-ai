@@ -64,9 +64,22 @@ def tokens(text: str) -> list[str]:
     return [word for word in TOKEN.findall(text.lower()) if word not in STOP_WORDS]
 
 
+# Built-in patterns are for everyone. Everything else belongs to the visitor who made it.
+MINE = "(source = 'seed' OR owner = ?)"
+
+
 class Database:
-    def __init__(self, path: Path):
+    """With an owner, checks and reports of other people are never returned or used as evidence."""
+
+    def __init__(self, path: Path, owner: str = ""):
         self.path = path
+        self.owner = owner
+
+    def for_owner(self, owner: str) -> Database:
+        return Database(self.path, owner)
+
+    def _fingerprint(self, text: str) -> str:
+        return _fingerprint(f"{self.owner}\n{text}" if self.owner else text)
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -86,6 +99,9 @@ class Database:
             if reset:
                 db.executescript("DROP TABLE IF EXISTS scan_log; DROP TABLE IF EXISTS records;")
             db.executescript(SCHEMA)
+            for table in ("records", "scan_log"):  # added later, so older files may not have it
+                if "owner" not in {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}:
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN owner TEXT NOT NULL DEFAULT ''")
             before = db.execute("SELECT COUNT(*) FROM records WHERE source = 'seed'").fetchone()[0]
             db.executemany(
                 """INSERT OR IGNORE INTO records
@@ -104,36 +120,36 @@ class Database:
         with self.connect() as db:
             row = db.execute(
                 """INSERT INTO records
-                   (fingerprint, source, title, message, category, verdict, risk_score, summary, indicators, created_at)
-                   VALUES (?, 'scan', ?, ?, ?, ?, ?, ?, ?, ?)
+                   (fingerprint, source, title, message, category, verdict, risk_score, summary, indicators, created_at, owner)
+                   VALUES (?, 'scan', ?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT (source, fingerprint) DO UPDATE SET
                      times_seen = times_seen + 1, title = excluded.title, category = excluded.category,
                      verdict = excluded.verdict, risk_score = excluded.risk_score, summary = excluded.summary,
                      indicators = excluded.indicators, created_at = excluded.created_at
                    RETURNING id""",
-                (_fingerprint(message), title, message, category.value, verdict.value, risk_score, summary,
-                 json.dumps(indicators, ensure_ascii=False), now),
+                (self._fingerprint(message), title, message, category.value, verdict.value, risk_score, summary,
+                 json.dumps(indicators, ensure_ascii=False), now, self.owner),
             ).fetchone()
-            db.execute("INSERT INTO scan_log (record_id, verdict, category, created_at) VALUES (?, ?, ?, ?)",
-                       (row["id"], verdict.value, category.value, now))
+            db.execute("INSERT INTO scan_log (record_id, verdict, category, created_at, owner) VALUES (?, ?, ?, ?, ?)",
+                       (row["id"], verdict.value, category.value, now, self.owner))
             return row["id"]
 
     def add_report(self, *, title: str, message: str, category: Category, indicators: list[str]) -> RecordOut:
         with self.connect() as db:
             row = db.execute(
                 """INSERT INTO records
-                   (fingerprint, source, title, message, category, verdict, risk_score, summary, indicators, created_at)
-                   VALUES (?, 'community', ?, ?, ?, 'SUSPICIOUS', 60, ?, ?, ?)
+                   (fingerprint, source, title, message, category, verdict, risk_score, summary, indicators, created_at, owner)
+                   VALUES (?, 'community', ?, ?, ?, 'SUSPICIOUS', 60, ?, ?, ?, ?)
                    ON CONFLICT (source, fingerprint) DO UPDATE SET times_seen = times_seen + 1
                    RETURNING *""",
-                (_fingerprint(message), title, message, category.value,
-                 "Reported by a user. Nobody has verified it yet.", json.dumps(indicators, ensure_ascii=False), _now()),
+                (self._fingerprint(message), title, message, category.value,
+                 "Reported by a user. Nobody has verified it yet.", json.dumps(indicators, ensure_ascii=False), _now(), self.owner),
             ).fetchone()
             return self._record(row)
 
     def search(self, *, q: str = "", category: Category | None = None, verdict: Verdict | None = None,
                source: str | None = None, page: int = 1, page_size: int = 9) -> RecordPage:
-        clauses, values = ["1 = 1"], []
+        clauses, values = [MINE], [self.owner]
         for word in q.split()[:8]:
             escaped = word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             clauses.append("(title || ' ' || message || ' ' || category || ' ' || indicators) LIKE ? ESCAPE '\\'")
@@ -156,17 +172,17 @@ class Database:
     def stats(self) -> Stats:
         with self.connect() as db:
             scans, blocked = db.execute(
-                "SELECT COUNT(*), COALESCE(SUM(verdict = 'HIGH_RISK_SCAM'), 0) FROM scan_log").fetchone()
+                "SELECT COUNT(*), COALESCE(SUM(verdict = 'HIGH_RISK_SCAM'), 0) FROM scan_log WHERE owner = ?", (self.owner,)).fetchone()
             size, community = db.execute(
-                "SELECT COUNT(*), COALESCE(SUM(source = 'community'), 0) FROM records").fetchone()
+                f"SELECT COUNT(*), COALESCE(SUM(source = 'community'), 0) FROM records WHERE {MINE}", (self.owner,)).fetchone()
             rows = db.execute(
-                """SELECT category, SUM(times_seen) AS n FROM records WHERE verdict != 'SAFE'
-                   AND category != 'Legitimate' GROUP BY category ORDER BY n DESC, category""").fetchall()
-            verdicts = dict(db.execute("SELECT verdict, COUNT(*) FROM scan_log GROUP BY verdict").fetchall())
+                f"""SELECT category, SUM(times_seen) AS n FROM records WHERE verdict != 'SAFE' AND {MINE}
+                   AND category != 'Legitimate' GROUP BY category ORDER BY n DESC, category""", (self.owner,)).fetchall()
+            verdicts = dict(db.execute("SELECT verdict, COUNT(*) FROM scan_log WHERE owner = ? GROUP BY verdict", (self.owner,)).fetchall())
             # Days are counted in Indian time.
             days = {row[0]: (row[1], row[2]) for row in db.execute(
                 """SELECT date(created_at, '+330 minutes') AS day, COUNT(*), SUM(verdict = 'HIGH_RISK_SCAM')
-                   FROM scan_log GROUP BY day ORDER BY day DESC LIMIT 7""").fetchall()}
+                   FROM scan_log WHERE owner = ? GROUP BY day ORDER BY day DESC LIMIT 7""", (self.owner,)).fetchall()}
         today = (datetime.now(timezone.utc) + timedelta(minutes=330)).date()
         week = [(today - timedelta(days=n)).isoformat() for n in range(6, -1, -1)]
         counts = [CategoryCount(category=row["category"], count=row["n"]) for row in rows]
@@ -196,7 +212,7 @@ class Database:
             return []
         with self.connect() as db:
             rows = db.execute(
-                "SELECT * FROM records WHERE source IN ('seed', 'community') ORDER BY id DESC LIMIT 2000").fetchall()
+                f"SELECT * FROM records WHERE source IN ('seed', 'community') AND {MINE} ORDER BY id DESC LIMIT 2000", (self.owner,)).fetchall()
         documents = [Counter(tokens(row["message"])) for row in rows]
         frequency = Counter(word for document in documents for word in document)
         size = len(documents) + 1
@@ -219,6 +235,6 @@ class Database:
 
     @staticmethod
     def _record(row: sqlite3.Row) -> RecordOut:
-        data = {key: row[key] for key in row.keys() if key != "fingerprint"}
+        data = {key: row[key] for key in row.keys() if key not in ("fingerprint", "owner")}
         data["indicators"] = json.loads(data["indicators"])
         return RecordOut(**data)
