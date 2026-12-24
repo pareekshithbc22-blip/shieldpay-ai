@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Check a message, link or payment request for scam signs before you send money." />
+    <meta name="theme-color" content="#0b3b2c" />
+    <meta name="apple-mobile-web-app-title" content="ShieldPay" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="/shield.svg" />
+    <title>ShieldPay AI</title>
+    <script>
+      try {
+        const look = JSON.parse(localStorage.getItem("shieldpay-look"));
+        const text = JSON.parse(localStorage.getItem("shieldpay-text"));
+        if (look) document.documentElement.dataset.look = look;
+        if (text) document.documentElement.dataset.text = text;
+      } catch (error) {
+        document.documentElement.dataset.look = "emerald";
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

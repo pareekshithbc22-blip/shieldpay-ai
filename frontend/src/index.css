@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "DM Sans Variable", "Anek Devanagari Variable", "Anek Bangla Variable", "Anek Telugu Variable", "Anek Tamil Variable", "Anek Gujarati Variable", "Anek Kannada Variable", "Anek Odia Variable", "Anek Malayalam Variable", "Anek Gurmukhi Variable", "Noto Nastaliq Urdu", "Urdu Typesetting", system-ui, sans-serif;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+  --color-bar: var(--bar);
+  --color-bar-soft: var(--bar-soft);
+  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-on-brand: var(--on-brand);
+  --color-sun: var(--sun);
+  --color-on-sun: var(--on-sun);
+  --color-mint: var(--mint);
+  --color-sunny: var(--sunny);
+  --color-peach: var(--peach);
+  --color-rose: var(--rose);
+  --color-sky: var(--sky);
+  --color-lilac: var(--lilac);
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-safe: var(--safe);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-accent: var(--accent);
+  --color-dialog: var(--dialog);
+}
+
+/* Emerald: the standard look. Soft moving colour behind dark text, and red only for danger. */
+:root {
+  --page: #f3f7f4; --panel: #ffffff; --raised: #eef4f0; --dialog: #ffffff;
+  --line: rgb(7 58 42 / 0.13); --ink: #07261e; --soft: #4b645b;
+  --safe: #0a7446; --warn: #8f5600; --danger: #c8283f; --warn-bar: #f0a92e;
+  --action: #0b3b2c; --on-action: #d8fbdf; --accent: #08704a;
+  --brand: #0b3b2c; --brand-2: #14523e; --on-brand: #d8fbdf;
+  --sun: #0b3b2c; --on-sun: #d8fbdf; --bar: #16b978; --bar-soft: #b4e8ce;
+  --shield: #0f6b4c;
+  --mesh-a: #a9f0c9; --mesh-b: #d9f99f; --mesh-c: #a6ebe4; --mesh-base: #dcf8e6;
+  --mint: #dcf6e7; --sunny: #fff0cf; --rose: #fde6e8; --peach: #e9f2ed; --sky: #e6f3f1; --lilac: #eaf3e4;
+  color-scheme: light;
+}
+[data-look="ocean"] {
+  --page: #f2f7fa; --raised: #ebf3f7; --line: rgb(8 51 80 / 0.14); --ink: #08263a; --soft: #48616f;
+  --action: #0c3350; --on-action: #d3f2ff; --accent: #0b6491; --brand: #0c3350; --brand-2: #164a70; --on-brand: #d3f2ff; --sun: #0c3350; --on-sun: #d3f2ff;
+  --bar: #1f9fd6; --bar-soft: #b9e1f3; --shield: #12588a; --mesh-a: #aee3fb; --mesh-b: #b9f5e6; --mesh-c: #c3d6ff; --mesh-base: #def2fb;
+  --mint: #daf0fa; --peach: #e8f1f6; --sky: #e2f1f5; --lilac: #e8eefa;
+}
+[data-look="plum"] {
+  --page: #f9f5fa; --raised: #f4edf6; --line: rgb(53 22 74 / 0.14); --ink: #28103a; --soft: #64506f;
+  --action: #35164a; --on-action: #f5dfff; --accent: #7a35b4; --brand: #35164a; --brand-2: #4f256c; --on-brand: #f5dfff; --sun: #35164a; --on-sun: #f5dfff;
+  --bar: #a05be0; --bar-soft: #dcc3f3; --shield: #5b2a86; --mesh-a: #e2c4ff; --mesh-b: #ffd2e2; --mesh-c: #c9d4ff; --mesh-base: #f3e4ff;
+  --mint: #f0e2fb; --peach: #f3ecf6; --sky: #edeafa; --lilac: #f3e6f3;
+}
+[data-look="night"] {
+  --page: #0c1512; --panel: #14211c; --raised: #1c2c26; --dialog: #182821; --line: rgb(190 235 214 / 0.16); --ink: #e6f6ed; --soft: #a3bcb0;
+  --safe: #6be0a3; --warn: #f5c469; --danger: #ff8d99; --action: #7fe3b4; --on-action: #06251a; --accent: #7fe3b4;
+  --brand: #7fe3b4; --brand-2: #a2ecca; --on-brand: #06251a; --sun: #7fe3b4; --on-sun: #06251a; --bar: #35c98b; --bar-soft: #24513f;
+  --shield: #17805a; --mesh-a: #17543f; --mesh-b: #3c5520; --mesh-c: #15504e; --mesh-base: #133428;
+  --mint: #193a2d; --sunny: #43371b; --rose: #42222a; --peach: #1d2d26; --sky: #19312f; --lilac: #25311f;
+  color-scheme: dark;
+}
+[data-text="large"] { font-size: 112.5%; }
+[data-text="largest"] { font-size: 125%; }
+
+@layer base {
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; background: var(--page); scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  h1, .display { font-family: "Bricolage Grotesque Variable", var(--font-sans); font-weight: 600; letter-spacing: -0.022em; }
+  html:not([lang="en"]) :is(h1, .display) { letter-spacing: 0; line-height: 1.25; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  ::placeholder { color: var(--soft); opacity: 0.85; }
+  option { background: var(--dialog); color: var(--ink); }
+  dialog { color: var(--ink); background: var(--dialog); }
+  dialog::backdrop { background: rgb(5 10 18 / 0.7); backdrop-filter: blur(4px); }
+}
+
+@utility glass {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(7 58 42 / 0.05), 0 0.75rem 2rem -1.25rem rgb(7 58 42 / 0.16);
+}
+
+/* Soft blended colour. Text on it is always dark, or light in the Night look. */
+@utility mesh {
+  background-color: var(--mesh-base);
+  background-image:
+    radial-gradient(60% 90% at 12% 8%, var(--mesh-a), transparent 72%),
+    radial-gradient(55% 85% at 88% 12%, var(--mesh-b), transparent 70%),
+    radial-gradient(70% 90% at 62% 105%, var(--mesh-c), transparent 72%);
+  background-size: 150% 150%;
+}
+
+@utility mesh-live {
+  animation: mesh 22s ease-in-out infinite alternate;
+}
+
+@utility field {
+  width: 100%;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  color: var(--ink);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: 0.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@utility btn-main {
+  color: var(--on-action);
+  background: var(--action);
+  transition: transform 0.15s, filter 0.15s;
+  &:hover { filter: brightness(1.12); }
+  &:active { transform: scale(0.98); }
+}
+
+@utility btn-plain {
+  border: 1px solid var(--line);
+  background: var(--raised);
+  transition: border-color 0.15s;
+  &:hover { border-color: var(--accent); }
+}
+
+
+@keyframes mesh { from { background-position: 0% 0%; } to { background-position: 100% 70%; } }
+
+.ticker { display: flex; width: max-content; animation: ticker 48s linear infinite; }
+.ticker-box:hover .ticker, .ticker-box.paused .ticker { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+
+/* Urdu runs right to left inside a left-to-right layout. */
+html[lang="ur"] :is(p, li, h1, h2, h3, h4, dt, dd, label, legend, summary, textarea, button) { unicode-bidi: plaintext; }
+html[lang="ur"] :is(p, li, h1, h2, h3, h4) { text-align: start; line-height: 1.9; }
+
+.scanline { animation: scanline 2.6s ease-in-out infinite alternate; }
+@keyframes scanline { from { top: 6%; } to { top: 92%; } }
+
+@media print {
+  .no-print { display: none !important; }
+  :root, [data-look] { --page: #fff; --panel: #fff; --raised: #fff; --ink: #111; --soft: #444; --line: #bbb; --danger: #b0122f; --warn: #7a4600; --safe: #056646; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker { animation: none; width: auto; flex-wrap: wrap; }
+  .ticker > [aria-hidden] { display: none; }
+  .scanline, .mesh-live { animation: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* The phone app: calmer sizes, no text selection on controls, no pull-to-refresh bounce. */
+@media (max-width: 767px) {
+  html { overscroll-behavior-y: none; }
+  .phone-app { -webkit-tap-highlight-color: transparent; }
+  .phone-app :is(nav, header, button) { user-select: none; -webkit-user-select: none; }
+  .phone-app h1 { font-size: 1.7rem; line-height: 1.15; }
+}

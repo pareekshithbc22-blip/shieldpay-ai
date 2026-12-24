@@ -1,0 +1,21 @@
+# Private. Never upload the API key.
+.env
+.env.*
+!.env.example
+
+# Made on each computer
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+
+# Saved checks
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Copies of the project
+*.zip
+_to_delete/
